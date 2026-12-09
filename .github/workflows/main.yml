@@ -2,8 +2,8 @@ name: Build Abby APK
 
 on:
   push:
-    branches: [ "main", "master" ] # Roda sempre que você enviar código para a branch principal
-  workflow_dispatch: # Permite rodar manualmente clicando em um botão no GitHub
+    branches: [ "main", "master" ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -18,12 +18,15 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Configurar o Java (necessário para o Android)
+      - name: Configurar o Java
         uses: actions/setup-java@v4
         with:
           distribution: 'zulu'
           java-version: '17'
-          
+
+      - name: Aceitar as licenças do Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+
       - name: Instalar o Flet
         run: pip install "flet[all]"
 
