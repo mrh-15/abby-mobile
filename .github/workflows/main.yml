@@ -13,25 +13,13 @@ jobs:
       - name: Checkout do código
         uses: actions/checkout@v4
 
-      - name: Configurar o Python
-        uses: actions/setup-python@v5
+      - name: Construir o APK com a ação oficial do Flet
+        uses: flet-dev/flet-build-action@v1
         with:
-          python-version: '3.11'
-
-      - name: Configurar o Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'zulu'
-          java-version: '17'
-
-      - name: Aceitar as licenças do Android SDK
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
-
-      - name: Instalar o Flet
-        run: pip install "flet[all]"
-
-      - name: Gerar o APK
-        run: flet build apk --include openai.env
+          target: apk
+          # O Flet vai cuidar do Python, Flutter e Android SDK sozinho.
+          # O comando abaixo garante que o openai.env seja incluído.
+          extra-args: --include openai.env
 
       - name: Fazer o upload do APK gerado
         uses: actions/upload-artifact@v4
