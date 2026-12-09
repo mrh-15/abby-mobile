@@ -1,0 +1,40 @@
+name: Build Abby APK
+
+on:
+  push:
+    branches: [ "main", "master" ] # Roda sempre que você enviar código para a branch principal
+  workflow_dispatch: # Permite rodar manualmente clicando em um botão no GitHub
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar o Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Configurar o Java (necessário para o Android)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Configurar o Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar o Flet
+        run: pip install "flet[all]"
+
+      - name: Gerar o APK
+        run: flet build apk --include openai.env
+
+      - name: Fazer o upload do APK gerado
+        uses: actions/upload-artifact@v4
+        with:
+          name: abby-apk
+          path: build/apk/*.apk
